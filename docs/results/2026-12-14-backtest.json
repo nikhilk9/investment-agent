@@ -1,0 +1,79 @@
+{
+  "tuning": {
+    "window": [
+      "2016-01-01",
+      "2021-12-31"
+    ],
+    "strategy": {
+      "total_return_pct": 28.16,
+      "cagr_pct": 4.23,
+      "max_drawdown_pct": -14.07,
+      "sharpe": 0.61
+    },
+    "benchmark_buy_and_hold": {
+      "total_return_pct": 161.17,
+      "cagr_pct": 17.38,
+      "max_drawdown_pct": -33.79,
+      "sharpe": 1.0
+    },
+    "trades": {
+      "count": 165,
+      "win_rate_pct": 24.8,
+      "avg_win_to_avg_loss": 4.23,
+      "avg_r_multiple": 0.46,
+      "avg_hold_days": 7.0,
+      "by_setup": {
+        "breakout": {
+          "count": 165,
+          "win_rate": 24.8,
+          "avg_r": 0.46
+        }
+      }
+    },
+    "drawdown_halt_would_fire_on": []
+  },
+  "out_of_sample": {
+    "window": [
+      "2021-12-31",
+      "2025-12-31"
+    ],
+    "strategy": {
+      "total_return_pct": 0.66,
+      "cagr_pct": 0.17,
+      "max_drawdown_pct": -15.36,
+      "sharpe": 0.06
+    },
+    "benchmark_buy_and_hold": {
+      "total_return_pct": 51.78,
+      "cagr_pct": 11.0,
+      "max_drawdown_pct": -24.5,
+      "sharpe": 0.67
+    },
+    "trades": {
+      "count": 112,
+      "win_rate_pct": 22.3,
+      "avg_win_to_avg_loss": 3.53,
+      "avg_r_multiple": -0.73,
+      "avg_hold_days": 6.5,
+      "by_setup": {
+        "breakout": {
+          "count": 111,
+          "win_rate": 22.5,
+          "avg_r": -0.73
+        },
+        "pullback": {
+          "count": 1,
+          "win_rate": 0.0,
+          "avg_r": -1.03
+        }
+      }
+    },
+    "drawdown_halt_would_fire_on": [
+      "2024-03-11",
+      "2024-03-12",
+      "2024-03-13",
+      "2024-03-14",
+      "2024-03-15"
+    ]
+  }
+}

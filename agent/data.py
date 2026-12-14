@@ -1,8 +1,10 @@
 """Market data from Alpaca (daily bars).
 
 Needs ALPACA_API_KEY_ID and ALPACA_API_SECRET_KEY in the environment.
-The feed is set by ALPACA_DATA_FEED (default "iex", which the free plan
-always allows; "sip" gives consolidated volume where the plan permits it).
+The feed is set by ALPACA_DATA_FEED. Default "sip": consolidated volume and
+history back to 2016, free for bars older than 15 minutes (we always ask for
+data ending 20 minutes ago). "iex" only starts in late 2018 and its volume is
+a small slice of the market, which breaks the $50m/day liquidity filter.
 """
 from __future__ import annotations
 
@@ -44,7 +46,7 @@ def fetch_daily_bars(symbols: list[str], start: datetime, end: datetime | None =
     from alpaca.data.enums import Adjustment, DataFeed
 
     key, secret = _keys()
-    feed = DataFeed(os.environ.get("ALPACA_DATA_FEED", "iex"))
+    feed = DataFeed(os.environ.get("ALPACA_DATA_FEED", "sip"))
     client = StockHistoricalDataClient(key, secret)
     end = end or datetime.now(timezone.utc) - timedelta(minutes=20)
     out: dict[str, pd.DataFrame] = {}

@@ -28,7 +28,7 @@ Claude does the reading, Nikhil approves every trade during the pilot.
 - `ALPACA_API_KEY_ID`, `ALPACA_API_SECRET_KEY`: paper keys (never commit).
 - `AGENT_MODE`: `dry_run` (default), `paper`, or `live`.
 - `AGENT_LIVE_CONFIRMED=yes`: required in addition for `live`.
-- `ALPACA_DATA_FEED`: `iex` (default, free) or `sip`.
+- `ALPACA_DATA_FEED`: `sip` (default; free for data older than 15 min) or `iex` (history only from late 2018, partial volume).
 
 ## Tests
 

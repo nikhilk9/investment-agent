@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -29,8 +30,11 @@ def main() -> int:
     ap.add_argument("--end", default="2025-12-31")
     ap.add_argument("--cost-bps", type=float, default=5.0)
     ap.add_argument("--refresh", action="store_true", help="re-download bars")
+    ap.add_argument("--feed", default=os.environ.get("ALPACA_DATA_FEED", "sip"),
+                    help="sip (default: full history from 2016, free for data older than 15 min) or iex (only from late 2018)")
     args = ap.parse_args()
 
+    os.environ["ALPACA_DATA_FEED"] = args.feed
     cfg = load_config()
     cache = ROOT / "data" / "bars"
     if args.refresh or not any(cache.glob("*.csv")):

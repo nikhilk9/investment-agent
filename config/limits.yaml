@@ -37,3 +37,6 @@ approval:
   required_for_plan_exits: true
   stop_loss_exits_automatic: true
   cutoff_uk: "14:15"
+  # Nikhil, 14 Dec 2026: during the PAPER pilot, trade without waiting for approval.
+  # Never applies in live mode.
+  auto_approve_in_paper: true

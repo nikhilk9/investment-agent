@@ -36,3 +36,9 @@ def test_unapproved_decision_refused(monkeypatch, cfg):
     p = TradePlan("AAA", "breakout", date(2026, 1, 5), 99.0, 100.0, 95.0, 104.0)  # R:R < 2
     d = evaluate(p, AccountState(50, 50, 50, 50), cfg)
     assert b.buy(d, 99.5).status == "refused"
+
+
+def test_autopilot_refuses_outside_paper(monkeypatch):
+    import scripts.auto as auto
+    monkeypatch.setenv("AGENT_MODE", "dry_run")
+    assert auto.main() == 1

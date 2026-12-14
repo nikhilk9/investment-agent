@@ -28,3 +28,9 @@ These rules were chosen after seeing 2022–2025, so this is NOT a fair test;
 paper trading is. 2016–2021: +71.3% (worst drop -30.4%) vs SPY +161.2%.
 2022–2025: +30.4% (worst drop -11.0%) vs SPY +51.8% (-24.5%); 216 trades,
 36% winners.
+
+## Change, 14 Dec 2026 23:28: no approvals during the paper pilot
+Nikhil: "during the pilot, dont wait for approvals". `scripts.auto` now
+places every READY plan and every exit proposal straight after the scan
+(paper mode only; limits.yaml `approval.auto_approve_in_paper`). Live
+trading still needs his approval for every trade.

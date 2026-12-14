@@ -23,6 +23,19 @@ from .models import Signal
 SETUPS = ("breakout", "pullback", "momentum", "trend_continuation")
 
 
+def enabled_setups(cfg: Config) -> tuple[str, ...]:
+    """Setups allowed to produce trades (settings `screener.enabled_setups`).
+
+    All four are still computed so the journal can track what the disabled
+    ones would have done; only enabled ones become signals.
+    """
+    names = cfg.settings["screener"].get("enabled_setups", list(SETUPS))
+    unknown = set(names) - set(SETUPS)
+    if unknown:
+        raise ValueError(f"unknown setups in screener.enabled_setups: {sorted(unknown)}")
+    return tuple(n for n in SETUPS if n in names)
+
+
 def annotate(df: pd.DataFrame, cfg: Config) -> pd.DataFrame:
     ind.check_bars(df)
     s = cfg.settings["screener"]
@@ -74,13 +87,14 @@ def annotate(df: pd.DataFrame, cfg: Config) -> pd.DataFrame:
     return out
 
 
-def signals_on(annotated: pd.DataFrame, symbol: str, row_label) -> list[Signal]:
+def signals_on(annotated: pd.DataFrame, symbol: str, row_label,
+               setups: tuple[str, ...] = SETUPS) -> list[Signal]:
     """Signals for one symbol on one date (a row of an annotated frame)."""
     row = annotated.loc[row_label]
     found: list[Signal] = []
     if pd.isna(row["rs_score"]) or pd.isna(row["sma200"]):
         return found
-    for name in SETUPS:
+    for name in setups:
         if bool(row[f"sig_{name}"]):
             support = row[f"sup_{name}"]
             if pd.isna(support) or support <= 0 or support >= row["close"]:
@@ -122,7 +136,7 @@ def scan(bars: dict[str, pd.DataFrame], cfg: Config) -> list[Signal]:
         last = a.index[-1]
         if not passes_universe(a, last, cfg):
             continue
-        for sig in signals_on(a, symbol, last):
+        for sig in signals_on(a, symbol, last, enabled_setups(cfg)):
             if symbol not in best or sig.score > best[symbol].score:
                 best[symbol] = sig
     ranked = sorted(best.values(), key=lambda s: s.score, reverse=True)

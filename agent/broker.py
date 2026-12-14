@@ -135,3 +135,85 @@ class Broker:
             return "dry_run: nothing to cancel"
         self._client.cancel_orders()
         return "all open orders cancelled"
+
+
+# ---- agent-tagged orders (see agent/book.py) --------------------------------
+class AgentOrders:
+    """Order calls that carry the agent's tag. Paper or live only."""
+
+    def __init__(self, broker: Broker):
+        if broker.mode == "dry_run":
+            raise RuntimeError("agent orders need AGENT_MODE=paper (or live)")
+        self.b = broker
+        self.c = broker._client
+
+    def facts(self, since: str = "2026-12-01"):
+        from datetime import datetime, timezone
+
+        from alpaca.trading.enums import QueryOrderStatus
+        from alpaca.trading.requests import GetOrdersRequest
+
+        from .book import OrderFact, parse_tag
+
+        out, until = [], None
+        after = datetime.fromisoformat(since).replace(tzinfo=timezone.utc)
+        while True:
+            batch = self.c.get_orders(GetOrdersRequest(
+                status=QueryOrderStatus.ALL, limit=500, after=after, until=until, direction="desc"))
+            for o in batch:
+                if parse_tag(o.client_order_id):
+                    out.append(OrderFact(
+                        client_order_id=o.client_order_id, side=o.side.value, status=o.status.value,
+                        filled_qty=float(o.filled_qty or 0),
+                        filled_avg_price=float(o.filled_avg_price) if o.filled_avg_price else None,
+                        submitted_at=o.submitted_at.isoformat()))
+            if len(batch) < 500:
+                return out
+            until = batch[-1].submitted_at
+
+    def open_orders(self, symbol: Optional[str] = None):
+        from alpaca.trading.enums import QueryOrderStatus
+        from alpaca.trading.requests import GetOrdersRequest
+
+        from .book import parse_tag
+
+        req = GetOrdersRequest(status=QueryOrderStatus.OPEN, symbols=[symbol] if symbol else None)
+        return [o for o in self.c.get_orders(req) if parse_tag(o.client_order_id)]
+
+    def cancel(self, kinds=("stop",), symbol: Optional[str] = None) -> int:
+        from .book import parse_tag
+
+        n = 0
+        for o in self.open_orders(symbol):
+            if parse_tag(o.client_order_id).kind in kinds:
+                self.c.cancel_order_by_id(o.id)
+                n += 1
+        return n
+
+    def limit_buy(self, symbol: str, qty: float, limit: float, tag: str):
+        from alpaca.trading.enums import OrderSide, TimeInForce
+        from alpaca.trading.requests import LimitOrderRequest
+
+        return self.c.submit_order(LimitOrderRequest(
+            symbol=symbol, qty=round(qty, 6), limit_price=round(limit, 2), side=OrderSide.BUY,
+            time_in_force=TimeInForce.DAY, client_order_id=tag))
+
+    def stop_sell(self, symbol: str, qty: float, stop: float, tag: str):
+        from alpaca.trading.enums import OrderSide, TimeInForce
+        from alpaca.trading.requests import StopOrderRequest
+
+        return self.c.submit_order(StopOrderRequest(
+            symbol=symbol, qty=round(qty, 6), stop_price=round(stop, 2), side=OrderSide.SELL,
+            time_in_force=TimeInForce.DAY, client_order_id=tag))
+
+    def market_sell(self, symbol: str, qty: float, tag: str):
+        from alpaca.trading.enums import OrderSide, TimeInForce
+        from alpaca.trading.requests import MarketOrderRequest
+
+        return self.c.submit_order(MarketOrderRequest(
+            symbol=symbol, qty=round(qty, 6), side=OrderSide.SELL,
+            time_in_force=TimeInForce.DAY, client_order_id=tag))
+
+    def outside_positions(self) -> set[str]:
+        """Symbols the account holds that the agent did not buy (left alone)."""
+        return {p.symbol for p in self.c.get_all_positions()}

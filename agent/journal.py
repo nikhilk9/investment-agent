@@ -162,6 +162,14 @@ class Journal:
         )
         self.db.commit()
 
+    def peak_and_last_equity(self, default: float) -> tuple[float, float]:
+        row = self.db.execute(
+            "SELECT MAX(equity) AS peak, (SELECT equity FROM snapshots ORDER BY day DESC LIMIT 1) AS last"
+            " FROM snapshots").fetchone()
+        if row is None or row["peak"] is None:
+            return default, default
+        return float(row["peak"]), float(row["last"])
+
     def closed_trades(self, mode: Optional[str] = None) -> list[sqlite3.Row]:
         q = "SELECT * FROM trades WHERE closed IS NOT NULL"
         args: tuple = ()

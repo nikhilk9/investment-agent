@@ -5,6 +5,7 @@
 account:
   cash_only: true            # no margin, shorting, options or leverage
   allow_short: false
+  pilot_capital: 50.0       # the agent only ever uses this much of the account (plus its own P&L)
 
 trade:
   min_reward_risk: 2.0       # plan target vs stop, measured at entry

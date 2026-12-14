@@ -30,7 +30,7 @@ from .config import Config
 from .models import AccountState, Position, Signal
 from .planner import make_plan
 from .risk import evaluate
-from .screener import SETUPS, annotate
+from .screener import annotate, enabled_setups
 
 
 @dataclass
@@ -131,6 +131,7 @@ def run_backtest(
     cost = cost_bps / 10_000.0
     ex = cfg.settings["exits"]
     max_new = cfg.limit("portfolio.max_new_buys_per_day")
+    setups = enabled_setups(cfg)
 
     cash = initial_equity
     positions: dict[str, BTPosition] = {}
@@ -237,7 +238,7 @@ def run_backtest(
                 continue
             if pd.isna(row["dollar_vol20"]) or row["dollar_vol20"] < cfg.setting("universe.min_avg_dollar_volume"):
                 continue
-            for name in SETUPS:
+            for name in setups:
                 flag = row[f"sig_{name}"]
                 if pd.isna(flag) or not bool(flag):
                     continue

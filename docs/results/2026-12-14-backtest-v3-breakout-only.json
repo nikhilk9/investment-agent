@@ -1,0 +1,74 @@
+{
+  "tuning": {
+    "window": [
+      "2016-01-01",
+      "2021-12-31"
+    ],
+    "strategy": {
+      "total_return_pct": 71.29,
+      "cagr_pct": 9.4,
+      "max_drawdown_pct": -30.43,
+      "sharpe": 0.84
+    },
+    "benchmark_buy_and_hold": {
+      "total_return_pct": 161.17,
+      "cagr_pct": 17.38,
+      "max_drawdown_pct": -33.79,
+      "sharpe": 1.0
+    },
+    "trades": {
+      "count": 351,
+      "win_rate_pct": 33.9,
+      "avg_win_to_avg_loss": 2.77,
+      "avg_r_multiple": 0.34,
+      "avg_hold_days": 9.3,
+      "by_setup": {
+        "breakout": {
+          "count": 351,
+          "win_rate": 33.9,
+          "avg_r": 0.34
+        }
+      }
+    },
+    "drawdown_halt_would_fire_on": [
+      "2018-12-04",
+      "2018-12-06",
+      "2018-12-07",
+      "2018-12-10",
+      "2018-12-11"
+    ]
+  },
+  "out_of_sample": {
+    "window": [
+      "2021-12-31",
+      "2025-12-31"
+    ],
+    "strategy": {
+      "total_return_pct": 30.43,
+      "cagr_pct": 6.87,
+      "max_drawdown_pct": -10.95,
+      "sharpe": 0.66
+    },
+    "benchmark_buy_and_hold": {
+      "total_return_pct": 51.78,
+      "cagr_pct": 11.0,
+      "max_drawdown_pct": -24.5,
+      "sharpe": 0.67
+    },
+    "trades": {
+      "count": 216,
+      "win_rate_pct": 35.6,
+      "avg_win_to_avg_loss": 2.36,
+      "avg_r_multiple": 0.47,
+      "avg_hold_days": 10.0,
+      "by_setup": {
+        "breakout": {
+          "count": 216,
+          "win_rate": 35.6,
+          "avg_r": 0.47
+        }
+      }
+    },
+    "drawdown_halt_would_fire_on": []
+  }
+}

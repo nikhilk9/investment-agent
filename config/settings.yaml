@@ -3,7 +3,7 @@
 # config/ranges.yaml, and only with Nikhil's approval. Every change bumps
 # `version` and is logged in the journal.
 
-version: 2   # v2: ATR-clamped stops, R-multiple target at new highs
+version: 3   # v2: ATR-clamped stops, R-multiple target at new highs; v3: breakout only (Nikhil, 14 Dec 2026)
 
 regime:
   trend_ma_days: 200
@@ -15,6 +15,8 @@ universe:
 
 screener:
   top_n: 10
+  # Only these setups can trade. Changing this list needs Nikhil's approval.
+  enabled_setups: [breakout]
   breakout:
     lookback_days: 50
     volume_mult: 1.5

@@ -124,3 +124,12 @@ def test_blue_sky_target_meets_min_reward_risk(cfg, bars_factory):
     p = make_plan(sig, a, cfg)
     assert p.reward_risk() >= cfg.limit("trade.min_reward_risk")
     assert "no resistance" in p.invalidation
+
+
+def test_only_enabled_setups_become_signals(cfg, bars_factory):
+    from agent.screener import enabled_setups
+    assert enabled_setups(cfg) == ("breakout",)
+    closes, vol = trend_with_breakout()
+    a = annotate(bars_factory(closes, volume=vol), cfg)
+    sigs = signals_on(a, "AAA", a.index[-1], enabled_setups(cfg))
+    assert sigs and all(s.setup == "breakout" for s in sigs)

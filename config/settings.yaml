@@ -1,0 +1,44 @@
+# TUNABLE SETTINGS
+# The weekly review may propose changes, but only inside the ranges in
+# config/ranges.yaml, and only with Nikhil's approval. Every change bumps
+# `version` and is logged in the journal.
+
+version: 1
+
+regime:
+  trend_ma_days: 200
+  vix_max_for_buys: 30.0
+
+universe:
+  min_avg_dollar_volume: 50000000   # $50m/day
+  extra_etfs: [SPY, QQQ, IWM, DIA, XLK, XLF, XLV, XLE, XLI, XLY]
+
+screener:
+  top_n: 10
+  breakout:
+    lookback_days: 50
+    volume_mult: 1.5
+  pullback:
+    trend_ma_days: 50
+    long_ma_days: 200
+    touch_tolerance_pct: 2.0
+  momentum:
+    lookback_days: 126        # ~6 months
+    skip_recent_days: 21      # skip last month (classic momentum)
+    min_return_pct: 15.0
+  trend_continuation:
+    ma_days: 50
+    higher_high_days: 20
+
+planner:
+  stop_buffer_pct: 0.5        # stop sits this far below support
+  entry_zone_pct: 1.0         # entry zone width above the trigger price
+  target_lookback_days: 120   # where to look for the next resistance
+
+exits:
+  partial_take_profit_fraction: 0.5
+  trail_atr_mult: 2.5
+  max_hold_days_before_review: 20
+
+watchlist:
+  expiry_days: 5

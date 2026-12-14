@@ -1,0 +1,38 @@
+# HARD SAFETY LIMITS
+# Only Nikhil may change this file. The learning module never edits it,
+# and agent/config.py refuses to load settings that try to override it.
+
+account:
+  cash_only: true            # no margin, shorting, options or leverage
+  allow_short: false
+
+trade:
+  min_reward_risk: 2.0       # plan target vs stop, measured at entry
+  max_stop_distance_pct: 8.0 # stop never further than 8% below entry
+  max_loss_per_trade_pct: 2.0  # % of account lost if the stop is hit
+  require_written_plan: true
+
+portfolio:
+  max_position_pct: 25.0     # % of account value in one name
+  max_open_positions: 4
+  max_total_open_risk_pct: 6.0 # sum of all stop-out losses, % of account
+  max_new_buys_per_day: 2
+
+circuit_breakers:
+  daily_loss_halt_pct: 5.0   # no new buys for the rest of the day
+  drawdown_halt_pct: 15.0    # all buying halts until Nikhil reviews
+
+filters:
+  min_price: 5.0
+  earnings_blackout_days: 2  # no new buy within N trading days before earnings
+  spend_unsettled_cash: false
+
+execution:
+  max_price_drift_pct: 2.0   # cancel if price moved more than this from the plan
+  min_order_notional: 1.0    # Alpaca fractional minimum ($)
+
+approval:
+  required_for_buys: true
+  required_for_plan_exits: true
+  stop_loss_exits_automatic: true
+  cutoff_uk: "14:15"

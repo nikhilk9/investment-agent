@@ -1,0 +1,20 @@
+# Starting universe: large, liquid US stocks (S&P 500 members as of late 2025)
+# plus broad ETFs. Runtime filters still require price >= $5, high dollar volume,
+# and that Alpaca marks the asset tradable and fractionable.
+# Review quarterly: index membership and tickers change.
+
+# Technology and communication
+AAPL MSFT NVDA AVGO ORCL CRM ADBE AMD INTC CSCO QCOM TXN IBM NOW INTU AMAT MU LRCX KLAC ADI PANW ANET
+GOOGL META NFLX TMUS VZ T DIS
+# Consumer
+AMZN TSLA HD MCD NKE SBUX LOW TJX BKNG COST WMT PG KO PEP PM MDLZ CL
+# Financials
+JPM BAC WFC GS MS C BLK SCHW AXP V MA PYPL SPGI CB PGR
+# Health care
+LLY UNH JNJ ABBV MRK PFE TMO ABT DHR AMGN ISRG GILD VRTX BMY MDT SYK
+# Industrials and energy
+CAT DE HON GE UNP UPS RTX LMT BA ETN XOM CVX COP SLB EOG
+# Utilities, materials, real estate
+NEE DUK SO LIN SHW PLD AMT
+# Broad and sector ETFs
+SPY QQQ IWM DIA XLK XLF XLV XLE XLI XLY

@@ -1,0 +1,16 @@
+# Allowed ranges for tunable settings. The learning module can propose
+# values only inside these bounds. Paths are dotted keys into settings.yaml.
+
+regime.vix_max_for_buys: [20, 35]
+screener.top_n: [5, 15]
+screener.breakout.lookback_days: [20, 100]
+screener.breakout.volume_mult: [1.2, 3.0]
+screener.pullback.touch_tolerance_pct: [1.0, 4.0]
+screener.momentum.min_return_pct: [5.0, 40.0]
+screener.trend_continuation.higher_high_days: [10, 40]
+planner.stop_buffer_pct: [0.2, 2.0]
+planner.entry_zone_pct: [0.5, 2.0]
+exits.partial_take_profit_fraction: [0.25, 1.0]
+exits.trail_atr_mult: [1.5, 4.0]
+exits.max_hold_days_before_review: [10, 40]
+watchlist.expiry_days: [2, 10]

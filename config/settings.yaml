@@ -3,7 +3,7 @@
 # config/ranges.yaml, and only with Nikhil's approval. Every change bumps
 # `version` and is logged in the journal.
 
-version: 1
+version: 2   # v2: ATR-clamped stops, R-multiple target at new highs
 
 regime:
   trend_ma_days: 200
@@ -32,6 +32,9 @@ screener:
 
 planner:
   stop_buffer_pct: 0.5        # stop sits this far below support
+  min_stop_atr: 1.0           # stop at least this many ATRs below entry
+  max_stop_atr: 2.0           # ...and at most this many
+  blue_sky_target_r: 2.5      # target when no resistance overhead, in units of risk
   entry_zone_pct: 1.0         # entry zone width above the trigger price
   target_lookback_days: 120   # where to look for the next resistance
 

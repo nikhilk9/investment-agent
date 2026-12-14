@@ -32,6 +32,8 @@ def main() -> int:
     ap.add_argument("--refresh", action="store_true", help="re-download bars")
     ap.add_argument("--feed", default=os.environ.get("ALPACA_DATA_FEED", "sip"),
                     help="sip (default: full history from 2016, free for data older than 15 min) or iex (only from late 2018)")
+    ap.add_argument("--window", choices=["tuning", "out_of_sample", "both"], default="both",
+                    help="run only the tuning years while changing rules; look at out_of_sample once at the end")
     args = ap.parse_args()
 
     os.environ["ALPACA_DATA_FEED"] = args.feed
@@ -49,9 +51,11 @@ def main() -> int:
     report = {}
     for label, (a, b) in {"tuning": (args.start, args.tune_end),
                           "out_of_sample": (args.tune_end, args.end)}.items():
+        if args.window not in ("both", label):
+            continue
         res = run_backtest(stocks, spy, cfg, a, b, cost_bps=args.cost_bps)
         report[label] = {"window": [a, b], **res.metrics()}
-    out = ROOT / "out" / "backtest.json"
+    out = ROOT / "out" / f"backtest-{args.window}.json"
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(report, indent=2, default=str))
     print(json.dumps(report, indent=2, default=str))

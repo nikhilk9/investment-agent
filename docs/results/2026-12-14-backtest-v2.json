@@ -1,0 +1,110 @@
+{
+  "tuning": {
+    "window": [
+      "2016-01-01",
+      "2021-12-31"
+    ],
+    "strategy": {
+      "total_return_pct": 49.88,
+      "cagr_pct": 6.99,
+      "max_drawdown_pct": -21.56,
+      "sharpe": 0.53
+    },
+    "benchmark_buy_and_hold": {
+      "total_return_pct": 161.17,
+      "cagr_pct": 17.38,
+      "max_drawdown_pct": -33.79,
+      "sharpe": 1.0
+    },
+    "trades": {
+      "count": 362,
+      "win_rate_pct": 37.8,
+      "avg_win_to_avg_loss": 1.97,
+      "avg_r_multiple": 0.24,
+      "avg_hold_days": 11.4,
+      "by_setup": {
+        "breakout": {
+          "count": 60,
+          "win_rate": 41.7,
+          "avg_r": 1.19
+        },
+        "momentum": {
+          "count": 221,
+          "win_rate": 36.2,
+          "avg_r": -0.04
+        },
+        "pullback": {
+          "count": 12,
+          "win_rate": 33.3,
+          "avg_r": 0.39
+        },
+        "trend_continuation": {
+          "count": 69,
+          "win_rate": 40.6,
+          "avg_r": 0.28
+        }
+      }
+    },
+    "drawdown_halt_would_fire_on": [
+      "2018-04-24",
+      "2018-04-25",
+      "2018-04-27",
+      "2018-04-30",
+      "2018-05-02"
+    ]
+  },
+  "out_of_sample": {
+    "window": [
+      "2021-12-31",
+      "2025-12-31"
+    ],
+    "strategy": {
+      "total_return_pct": 16.85,
+      "cagr_pct": 3.97,
+      "max_drawdown_pct": -23.75,
+      "sharpe": 0.33
+    },
+    "benchmark_buy_and_hold": {
+      "total_return_pct": 51.78,
+      "cagr_pct": 11.0,
+      "max_drawdown_pct": -24.5,
+      "sharpe": 0.67
+    },
+    "trades": {
+      "count": 263,
+      "win_rate_pct": 32.3,
+      "avg_win_to_avg_loss": 2.32,
+      "avg_r_multiple": 0.07,
+      "avg_hold_days": 10.2,
+      "by_setup": {
+        "breakout": {
+          "count": 49,
+          "win_rate": 53.1,
+          "avg_r": 1.72
+        },
+        "momentum": {
+          "count": 138,
+          "win_rate": 24.6,
+          "avg_r": -0.16
+        },
+        "pullback": {
+          "count": 11,
+          "win_rate": 27.3,
+          "avg_r": -0.18
+        },
+        "trend_continuation": {
+          "count": 65,
+          "win_rate": 33.8,
+          "avg_r": -0.66
+        }
+      }
+    },
+    "drawdown_halt_would_fire_on": [
+      "2025-02-21",
+      "2025-02-24",
+      "2025-02-25",
+      "2025-02-26",
+      "2025-02-27"
+    ]
+  }
+}

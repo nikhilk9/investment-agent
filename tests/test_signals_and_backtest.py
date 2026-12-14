@@ -42,7 +42,7 @@ def test_plan_levels(cfg, bars_factory):
     a = annotate(df, cfg)
     sig = [s for s in signals_on(a, "AAA", a.index[-1]) if s.setup == "breakout"][0]
     p = make_plan(sig, a, cfg)
-    assert p.stop < sig.support < p.entry_low <= p.entry_high
+    assert p.stop < p.entry_low <= p.entry_high
     assert p.target > p.entry_high
 
 
@@ -98,3 +98,29 @@ def test_journal_roundtrip(tmp_path, cfg):
         j.record_human_decision(pid, "maybe")
     row = j.db.execute("SELECT human_decision FROM plans WHERE id=?", (pid,)).fetchone()
     assert row[0] == "watchlist"
+
+
+def test_stop_clamped_to_atr_band(cfg):
+    from agent.planner import stop_level
+    p = cfg.settings["planner"]
+    # support far below: stop pulled up to max_stop_atr
+    s, basis = stop_level(100.0, 80.0, 2.0, p)
+    assert s == 100.0 - p["max_stop_atr"] * 2.0 and "too far" in basis
+    # support right under entry: stop pushed down to min_stop_atr
+    s, basis = stop_level(100.0, 99.9, 2.0, p)
+    assert s == 100.0 - p["min_stop_atr"] * 2.0 and "too close" in basis
+    # support in the band: structural stop kept
+    s, basis = stop_level(100.0, 97.0, 2.0, p)
+    assert abs(s - 97.0 * (1 - p["stop_buffer_pct"] / 100)) < 1e-9 and basis == "support"
+
+
+def test_blue_sky_target_meets_min_reward_risk(cfg, bars_factory):
+    import numpy as np
+    closes = np.linspace(50, 150, 300)          # steady new highs, no resistance
+    a = annotate(bars_factory(closes), cfg)
+    from agent.models import Signal
+    sig = Signal("AAA", "momentum", a.index[-1].date(), float(a["close"].iloc[-1]), 1.0,
+                 float(a["low"].iloc[-21:-1].min()))
+    p = make_plan(sig, a, cfg)
+    assert p.reward_risk() >= cfg.limit("trade.min_reward_risk")
+    assert "no resistance" in p.invalidation

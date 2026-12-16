@@ -42,11 +42,14 @@ def main() -> int:
     journal = Journal(state_dir() / "journal.sqlite")
     book = load_book(ao, cfg)
     syms = list(book.positions)
-    prices = latest_prices(syms + ["SPY"])
+    bench = cfg.limit("pilot_gate.benchmark")
+    prices = latest_prices(syms + [bench])
     equity = book.equity(prices)
     day = today_utc().isoformat()
     if not args.stops_only:
-        journal.snapshot(day, equity, book.cash, prices.get("SPY"), mode())
+        if bench not in prices:
+            print(f"ERROR: no {bench} price; today's scorecard snapshot is missing", file=sys.stderr)
+        journal.snapshot(day, equity, book.cash, prices.get(bench), mode(), bench)
 
     bars = fetch_daily_bars(syms, datetime.now(timezone.utc) - timedelta(days=60)) if syms else {}
     cancelled = ao.cancel(kinds=("stop",))

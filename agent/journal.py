@@ -65,7 +65,8 @@ CREATE TABLE IF NOT EXISTS snapshots (
     equity REAL NOT NULL,
     cash REAL NOT NULL,
     benchmark_close REAL,
-    mode TEXT NOT NULL
+    mode TEXT NOT NULL,
+    benchmark_symbol TEXT            -- NULL on rows written before 16 Dec 2026 (those held SPY)
 );
 CREATE TABLE IF NOT EXISTS settings_versions (
     version INTEGER PRIMARY KEY,
@@ -89,6 +90,9 @@ class Journal:
         self.db = sqlite3.connect(self.path)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
+        cols = {r["name"] for r in self.db.execute("PRAGMA table_info(snapshots)")}
+        if "benchmark_symbol" not in cols:
+            self.db.execute("ALTER TABLE snapshots ADD COLUMN benchmark_symbol TEXT")
         self.db.commit()
 
     def close(self) -> None:
@@ -146,10 +150,12 @@ class Journal:
         self.db.commit()
         return int(cur.lastrowid)
 
-    def snapshot(self, day: str, equity: float, cash: float, benchmark_close: Optional[float], mode: str) -> None:
+    def snapshot(self, day: str, equity: float, cash: float, benchmark_close: Optional[float], mode: str,
+                 benchmark_symbol: Optional[str] = None) -> None:
         self.db.execute(
-            "INSERT OR REPLACE INTO snapshots (day, equity, cash, benchmark_close, mode) VALUES (?,?,?,?,?)",
-            (day, equity, cash, benchmark_close, mode),
+            "INSERT OR REPLACE INTO snapshots (day, equity, cash, benchmark_close, mode, benchmark_symbol)"
+            " VALUES (?,?,?,?,?,?)",
+            (day, equity, cash, benchmark_close, mode, benchmark_symbol),
         )
         self.db.commit()
 
@@ -169,6 +175,10 @@ class Journal:
         if row is None or row["peak"] is None:
             return default, default
         return float(row["peak"]), float(row["last"])
+
+    def snapshots(self, mode: str, benchmark_symbol: str) -> list[sqlite3.Row]:
+        return list(self.db.execute(
+            "SELECT * FROM snapshots WHERE mode=? AND benchmark_symbol=? ORDER BY day", (mode, benchmark_symbol)))
 
     def closed_trades(self, mode: Optional[str] = None) -> list[sqlite3.Row]:
         q = "SELECT * FROM trades WHERE closed IS NOT NULL"

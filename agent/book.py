@@ -74,10 +74,27 @@ class BookPosition:
     plan_id: int
     opened: date
     partial_done: bool = False
+    bought_qty: float = 0.0       # totals over the position's life, for the closed-trade record
+    bought_cost: float = 0.0
+    sold_qty: float = 0.0
+    proceeds: float = 0.0
+    pnl: float = 0.0
 
     @property
     def entry_price(self) -> float:
         return self.cost / self.qty if self.qty > 0 else 0.0
+
+
+@dataclass(frozen=True)
+class ClosedPosition:
+    symbol: str
+    plan_id: int
+    opened: date
+    closed: date
+    entry_price: float            # average buy price
+    exit_price: float             # average sell price
+    qty: float                    # shares bought over the position's life
+    pnl: float
 
 
 @dataclass
@@ -86,6 +103,7 @@ class Book:
     positions: dict[str, BookPosition] = field(default_factory=dict)
     realized_pnl: float = 0.0
     sells: list = field(default_factory=list)      # (fill date, proceeds), for settlement
+    closed: list = field(default_factory=list)     # ClosedPosition, one per fully exited position
 
     def unsettled(self, since: date) -> float:
         """Sale proceeds from `since` onward (US stocks settle T+1)."""
@@ -111,11 +129,13 @@ def build_book(orders: Iterable[OrderFact], pilot_capital: float) -> Book:
         if o.side == "buy":
             book.cash -= value
             if pos is None:
-                book.positions[tag.symbol] = BookPosition(
+                pos = book.positions[tag.symbol] = BookPosition(
                     tag.symbol, o.filled_qty, value, tag.stop, tag.target, tag.plan_id, tag.day)
             else:
                 pos.qty += o.filled_qty
                 pos.cost += value
+            pos.bought_qty += o.filled_qty
+            pos.bought_cost += value
         else:
             book.cash += value
             book.sells.append((date.fromisoformat(o.submitted_at[:10]), value))
@@ -124,11 +144,17 @@ def build_book(orders: Iterable[OrderFact], pilot_capital: float) -> Book:
             sold = min(o.filled_qty, pos.qty)
             cost_sold = pos.cost * sold / pos.qty
             book.realized_pnl += sold * o.filled_avg_price - cost_sold
+            pos.pnl += sold * o.filled_avg_price - cost_sold
+            pos.sold_qty += sold
+            pos.proceeds += sold * o.filled_avg_price
             pos.qty -= sold
             pos.cost -= cost_sold
             if tag.kind == "tp":
                 pos.partial_done = True
                 pos.stop = max(pos.stop, tag.stop)
             if pos.qty <= 1e-9:
+                book.closed.append(ClosedPosition(
+                    pos.symbol, pos.plan_id, pos.opened, date.fromisoformat(o.submitted_at[:10]),
+                    pos.bought_cost / pos.bought_qty, pos.proceeds / pos.sold_qty, pos.bought_qty, pos.pnl))
                 del book.positions[tag.symbol]
     return book

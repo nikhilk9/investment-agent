@@ -28,6 +28,18 @@ filters:
   earnings_blackout_days: 2  # no new buy within N trading days before earnings
   spend_unsettled_cash: false
 
+pilot_gate:
+  # Nikhil, 16 Dec 2026: core and satellite. Real money goes into a global
+  # index fund in an ISA; the agent must beat that fund before it gets money.
+  # VT (Vanguard Total World, US-listed) stands in for the ISA's global fund,
+  # because the agent's data feed only has US listings.
+  benchmark: VT
+  min_closed_trades: 20      # verdict after 20 closed trades...
+  max_days: 92               # ...or about 3 months, whichever comes first
+  cost_bps_per_side: 5.0     # estimated spread + fees taken off every paper fill
+  # Pass = more closed trades than min, return after costs above the benchmark,
+  # and a max drawdown no worse than the benchmark's over the same days.
+
 execution:
   max_price_drift_pct: 2.0   # cancel if price moved more than this from the plan
   min_order_notional: 1.0    # Alpaca fractional minimum ($)

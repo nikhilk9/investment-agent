@@ -33,12 +33,17 @@ pilot_gate:
   # index fund in an ISA; the agent must beat that fund before it gets money.
   # VT (Vanguard Total World, US-listed) stands in for the ISA's global fund,
   # because the agent's data feed only has US listings.
+  # Nikhil, 18 Dec 2026 (rules review): judge the rules on ~100 graded shadow
+  # trades instead of 20 real ones, which is close to a coin flip.
   benchmark: VT
-  min_closed_trades: 20      # verdict after 20 closed trades...
-  max_days: 92               # ...or about 3 months, whichever comes first
+  start: "2026-12-16"        # first day of the scored pilot
+  check_in_real_trades: 20   # at 20 closed real trades: review that the machine works (not a verdict)
+  min_shadow_trades: 100     # verdict once this many shadow trades have closed under the live filter...
+  max_days: 183              # ...or after about 6 months, whichever comes first
   cost_bps_per_side: 5.0     # estimated spread + fees taken off every paper fill
-  # Pass = more closed trades than min, return after costs above the benchmark,
-  # and a max drawdown no worse than the benchmark's over the same days.
+  # Pass = at least min_shadow_trades closed shadow trades with an average
+  # result above 0R, AND the real $50 book's return after costs above the
+  # benchmark with a max drawdown no worse than the benchmark's.
 
 execution:
   max_price_drift_pct: 2.0   # cancel if price moved more than this from the plan

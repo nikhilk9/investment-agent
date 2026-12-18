@@ -59,7 +59,7 @@ def main() -> int:
 
     signals = [s for s in scan(bars, cfg) if s.symbol not in skip] if regime_ok else []
     run_id = journal.start_run("scan", m, cfg.settings["version"],
-                               notes=f"regime_ok={regime_ok} spy={spy_close:.2f} sma200={sma:.2f}")
+                               notes=f"regime_ok={regime_ok} spy={spy_close:.2f} sma{cfg.setting('regime.trend_ma_days')}={sma:.2f}")
     results = []
     for sig in signals:
         plan = make_plan(sig, annotate(bars[sig.symbol], cfg), cfg)
@@ -70,7 +70,8 @@ def main() -> int:
 
     day = today_utc().isoformat()
     out = {"date": day, "mode": m, "regime_ok": regime_ok, "spy_close": spy_close,
-           "spy_sma200": round(float(sma), 2), "run_id": run_id,
+           "spy_sma200": round(float(sma), 2),  # name kept for old readers; it is the regime average
+           "regime_ma_days": cfg.setting("regime.trend_ma_days"), "spy_regime_ma": round(float(sma), 2), "run_id": run_id,
            "account_equity": round(account.equity, 2), "settled_cash": round(account.settled_cash, 2),
            "open_positions": [p.symbol for p in account.positions], "candidates": results}
     plans_dir = state_dir() / "plans"
@@ -79,7 +80,7 @@ def main() -> int:
 
     print(f"{day} mode={m} pilot equity ${account.equity:.2f}, settled cash ${account.settled_cash:.2f}")
     if not regime_ok:
-        print(f"No buys: SPY {spy_close:.2f} is below its 200-day average {sma:.2f}.")
+        print(f"No buys: SPY {spy_close:.2f} is below its {cfg.setting('regime.trend_ma_days')}-day average {sma:.2f}.")
     ok = [r for r in results if r["risk_approved"]]
     for r in results:
         flag = "READY" if r["risk_approved"] else "blocked: " + "; ".join(r["risk_reasons"])

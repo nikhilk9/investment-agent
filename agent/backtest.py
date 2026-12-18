@@ -115,6 +115,7 @@ def run_backtest(
     end: str,
     initial_equity: float = 10_000.0,
     cost_bps: float = 5.0,
+    regime_series: pd.Series | None = None,
 ) -> BTResult:
     ind.check_bars(benchmark)
     bench = benchmark.copy()
@@ -225,7 +226,12 @@ def run_backtest(
 
         # 4. Scan at the close for tomorrow
         b = bench.loc[d]
-        regime_ok = not pd.isna(b["sma200"]) and b["close"] > b["sma200"]
+        # regime_series (optional): a True/False series by date that replaces
+        # the default "benchmark above its trend average" market filter.
+        if regime_series is None:
+            regime_ok = not pd.isna(b["sma200"]) and b["close"] > b["sma200"]
+        else:
+            regime_ok = bool(regime_series.get(d, False))
         if not regime_ok:
             prev_equity = equity
             continue

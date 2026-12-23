@@ -181,10 +181,10 @@ def variant_books(bars: dict[str, pd.DataFrame], spy: pd.DataFrame, benchmark: p
     flags = market_filters(spy)
     mh = risk_config(cfg, 3.0, 35.0, 9.0)
     variants = {
-        "200-day filter, 2% risk (live rules)": (cfg, flags["spy_above_200"]),
+        "50-day filter, 2% risk (live rules)": (cfg, flags["spy_above_50"]),
         "100-day filter, 2% risk": (cfg, flags["spy_above_100"]),
-        "50-day filter, 2% risk": (cfg, flags["spy_above_50"]),
-        "200-day filter, medium-high risk (3%, 35% cap, 9% total)": (mh, flags["spy_above_200"]),
+        "200-day filter, 2% risk (old rules)": (cfg, flags["spy_above_200"]),
+        "50-day filter, medium-high risk (3%, 35% cap, 9% total)": (mh, flags["spy_above_50"]),
     }
     end = str(spy.index[-1].date())
     bm = benchmark["close"].loc[start:end]

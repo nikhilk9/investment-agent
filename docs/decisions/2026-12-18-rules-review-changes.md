@@ -51,3 +51,10 @@ So on 500 stocks the 50-day filter still gives the better average trade,
 but the book results flip in two of three periods: the filter choice is not
 settled, which is what the side-by-side shadow comparison is for. Both lists
 are chosen from today's liquidity, so backtests on either are flattered.
+
+## Update, 23 Dec 2026 evening: market filter back to 200-day
+
+After the 500-stock results, Nikhil chose to switch back: settings v5,
+`regime.trend_ma_days: 200`. The wider universe, shadow trades and gate stay.
+Shadow trades still compare the 50, 100 and 200-day filters; the scorecard's
+verdict uses shadow trades taken under the live (200-day) filter.

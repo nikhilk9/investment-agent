@@ -3,13 +3,13 @@
 # config/ranges.yaml, and only with Nikhil's approval. Every change bumps
 # `version` and is logged in the journal.
 
-version: 4   # v2: ATR-clamped stops, R-multiple target at new highs; v3: breakout only (Nikhil, 14 Dec 2026); v4: 50-day market filter (Nikhil, 18 Dec 2026)
+version: 5   # v2: ATR-clamped stops, R-multiple target at new highs; v3: breakout only (Nikhil, 14 Dec 2026); v4: 50-day market filter (Nikhil, 18 Dec 2026); v5: back to 200-day (Nikhil, 23 Dec 2026)
 
 regime:
-  # Buys only while SPY closes above this average. Was 200 until v4: the
-  # rules review (docs/results/2026-12-18-rules-review.md) found 50 better in
-  # 2016-21, 2022-25 and unseen 2026. Shadow trades keep scoring 50/100/200.
-  trend_ma_days: 50
+  # Buys only while SPY closes above this average. v4 tried 50 (better on the
+  # 109-stock list); v5 returns to 200 after the 500-stock backtests favoured
+  # it in 2016-25. Shadow trades keep scoring 50/100/200 side by side.
+  trend_ma_days: 200
   vix_max_for_buys: 30.0
 
 universe:
